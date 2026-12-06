@@ -259,9 +259,18 @@ void Server::adoptClient(BaseClientProxy *client)
     return;
   }
 
-  // add client to client list
+  // add client to client list.
+  // KeyMouse: if a client with this name is already connected, the newcomer
+  // wins. On a Mac with several logged-in user profiles each profile runs
+  // its own client under the same name, and the one connecting now is the
+  // profile that just came on screen. Evict the stale one instead of
+  // refusing the new one.
+  if (auto existing = m_clients.find(getName(client));
+      existing != m_clients.end() && existing->second != m_primaryClient) {
+    LOG_INFO("client \"%s\" reconnected; replacing the previous connection", getName(client).c_str());
+    closeClient(existing->second, kMsgEBusy);
+  }
   if (!addClient(client)) {
-    // can only have one computer with a given name at any given time
     LOG_WARN("a client with name \"%s\" is already connected", getName(client).c_str());
     closeClient(client, kMsgEBusy);
     return;
