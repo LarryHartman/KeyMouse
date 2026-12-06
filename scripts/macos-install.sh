@@ -75,12 +75,13 @@ set_key gui/enableUpdateCheck false
 if [ "$MODE" = "client" ]; then
   set_key client/remoteHost "$SERVER_IP"
   set_key gui/autoHide true
-  # Distinct client name per profile so two logged-in profiles never collide
-  # on the server ("server already has a connected client with name ...").
-  HOST_SHORT="$(scutil --get LocalHostName 2>/dev/null || hostname -s)"
-  CLIENT_NAME="${HOST_SHORT}-$(whoami)"
+  # One shared client name for every profile on this Mac. The server (v6)
+  # lets the newest connection replace an older one with the same name, and
+  # the client (v7) stays suspended while its profile is in the background,
+  # so all profiles share one tile in the server layout.
+  CLIENT_NAME="$(scutil --get LocalHostName 2>/dev/null || hostname -s)"
   set_key core/computerName "$CLIENT_NAME"
-  echo "==> Client name for this profile: $CLIENT_NAME (add it to the iMac server layout)"
+  echo "==> Client name: $CLIENT_NAME (same for every profile; one tile on the server)"
 else
   set_key gui/autoHide false
 fi
