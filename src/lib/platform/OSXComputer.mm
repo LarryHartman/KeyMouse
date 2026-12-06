@@ -149,6 +149,25 @@ OSXComputer::OSXComputer(IEventQueue *events, bool isPrimary, bool enableLangSyn
     InstallApplicationEventHandler(switchEventHandler, 2, switchEventTypes, this, &m_switchEventHandlerRef);
     DisposeEventHandlerUPP(switchEventHandler);
 
+    // KeyMouse: a client launched in a user session that is already in the
+    // background (e.g. restarted by launchd after a fast user switch) never
+    // receives a "session deactivated" event, so it would connect and hold
+    // the server. Check the console state once at startup and begin
+    // suspended if this session is not on screen; the activated event will
+    // resume it later.
+    if (!isPrimary) {
+      CFDictionaryRef session = CGSessionCopyCurrentDictionary();
+      if (session != nullptr) {
+      auto onConsole = static_cast<CFBooleanRef>(CFDictionaryGetValue(session, kCGSessionOnConsoleKey));
+      bool isOnConsole = (onConsole != nullptr) && CFBooleanGetValue(onConsole);
+      CFRelease(session);
+      if (!isOnConsole) {
+        LOG_INFO("user session is not on the console at startup; starting suspended");
+        m_events->addEvent(Event(EventTypes::ComputerSuspend, getEventTarget()));
+      }
+      }
+    }
+
     constructMouseButtonEventMap();
 
     // watch for requests to sleep

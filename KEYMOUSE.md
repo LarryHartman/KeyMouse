@@ -51,3 +51,4 @@ agent. Run it from a Terminal in that profile.
 - v4: client install also sets up a network watcher (one launch agent, one bundled script) that pins the server route out the wired dock when present, falls back to Wi-Fi when not, and reconnects the client on every cable change. Adds a narrow sudoers rule for the route pin.
 - v5: per-profile client names; fix SIGTRAP crash on macOS 26+ (TIS keyboard-layout query moved to the main dispatch queue in AppUtilUnix); watcher settle delay 4s.
 - v6: server evicts a stale connection when a client reconnects under the same name (newest profile wins), so both MacBook profiles share one name and one tile.
+- v7: client starts suspended if its user session is not on the console at launch, so a client restarted in a background profile never grabs the server.
