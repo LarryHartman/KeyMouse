@@ -53,3 +53,5 @@ agent. Run it from a Terminal in that profile.
 - v6: server evicts a stale connection when a client reconnects under the same name (newest profile wins), so both MacBook profiles share one name and one tile.
 - v7: client starts suspended if its user session is not on the console at launch, so a client restarted in a background profile never grabs the server.
 - v8: installer uses one shared client name (the Mac's LocalHostName) for all profiles, replacing the v5 per-profile names.
+- v9: watcher re-checks the wired link every 30s; kmdiag.sh one-command report; km-update-watcher.sh.
+- v10: every keyboard-layout (TIS) call runs on the main queue via one shared helper (fixes the remaining SIGTRAP in OSXKeyState::getGroups); km-rebuild.sh rebuilds from any profile.

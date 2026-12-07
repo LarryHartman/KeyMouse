@@ -20,31 +20,6 @@
 #include <platform/OSXAutoTypes.h>
 #endif
 
-#if defined(Q_OS_MACOS)
-#include <functional>
-#include <pthread.h>
-namespace {
-// macOS 26+ asserts that Text Input Source (TIS) queries run on the main
-// dispatch queue and traps (SIGTRAP in dispatch_assert_queue) otherwise.
-// These are called from the client's network thread during the server
-// handshake, so run TIS work on the main queue. dispatch_sync from the main
-// thread itself would deadlock, so run inline there.
-void runOnMainQueueThunk(void *ctx)
-{
-  (*static_cast<std::function<void()> *>(ctx))();
-}
-void runTisOnMainQueue(const std::function<void()> &fn)
-{
-  std::lock_guard<std::mutex> lock(g_tisMutex);
-  if (pthread_main_np() != 0) {
-    fn();
-  } else {
-    auto copy = fn;
-    dispatch_sync_f(dispatch_get_main_queue(), &copy, runOnMainQueueThunk);
-  }
-}
-} // namespace
-#endif
 
 AppUtilUnix::AppUtilUnix(const IEventQueue *)
 {
