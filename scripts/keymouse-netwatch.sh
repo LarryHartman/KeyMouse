@@ -41,7 +41,8 @@ done
 
 # Can the wired interface actually reach the server? (ARP/route test)
 if [ -n "$WIRED_IF" ]; then
-  if ! ping -c 1 -W 1000 -b "$WIRED_IF" "$SERVER_IP" >/dev/null 2>&1; then
+  # three tries; ping exits 0 if any one is answered, so one lost packet does not flip the path
+  if ! ping -c 3 -W 1000 -b "$WIRED_IF" "$SERVER_IP" >/dev/null 2>&1; then
     log "wired $WIRED_IF is up but cannot reach $SERVER_IP; treating as no wire"
     WIRED_IF=""
   fi

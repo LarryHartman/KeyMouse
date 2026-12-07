@@ -180,6 +180,7 @@ if [ "$MODE" = "client" ]; then
     <string>/Library/Preferences/SystemConfiguration/preferences.plist</string>
     <string>/private/var/run/resolv.conf</string>
   </array>
+  <key>StartInterval</key><integer>30</integer>
   <key>ThrottleInterval</key><integer>3</integer>
   <key>LimitLoadToSessionType</key><string>Aqua</string>
   <key>StandardOutPath</key><string>$NW_LOG</string>

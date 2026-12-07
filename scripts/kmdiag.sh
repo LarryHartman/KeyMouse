@@ -63,6 +63,18 @@ for d in /Users/*/Library/Deskflow; do
   done
   c=$(ls -t /Users/$u/Library/Logs/DiagnosticReports 2>/dev/null | grep -i deskflow | head -3 | tr '\n' ' ')
   echo "-- crash reports: ${c:-none}"
+  nf=$(ls -t /Users/$u/Library/Logs/DiagnosticReports/deskflow-core-*.ips 2>/dev/null | head -1)
+  if [ -n "$nf" ]; then
+    echo "-- newest crash, top frames:"
+    tail -n +2 "$nf" | python3 -c '
+import json,sys
+try:
+    d=json.load(sys.stdin); t=d["threads"][d.get("faultingThread",0)]
+    print("  ", d.get("exception",{}).get("type"), d.get("exception",{}).get("signal"))
+    for fr in t["frames"][:10]: print("  ", d["usedImages"][fr["imageIndex"]].get("name","?"), fr.get("symbol","?"))
+except Exception as e: print("   (could not parse:", e, ")")
+'
+  fi
 done
 echo; echo "===== end ====="
 echo "KeyMouse diag copied to the clipboard if you piped to pbcopy. Paste it into the chat." >&2
