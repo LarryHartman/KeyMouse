@@ -53,12 +53,12 @@ for d in /Users/*/Library/Deskflow; do
     echo "-- server layout:"; sed -n '/section: links/,/^end/p' "$d/deskflow-server.conf" | tr -s '\t' ' '
   fi
   if [ -f "$d/keymouse-netwatch.log" ]; then
-    echo "-- netwatch log (last 6):"; tail -6 "$d/keymouse-netwatch.log"
+    echo "-- netwatch log (last 14):"; tail -14 "$d/keymouse-netwatch.log"
   fi
   for f in "$d"/keymouse-client.log "$d"/deskflow.log; do
     if [ -f "$f" ]; then
-      echo "-- $(basename "$f"), modified $(stat -f '%Sm' -t '%m-%d %H:%M' "$f") (last 15):"
-      tail -15 "$f"
+      echo "-- $(basename "$f"), modified $(stat -f '%Sm' -t '%m-%d %H:%M' "$f") (last 45):"
+      tail -45 "$f"
     fi
   done
   c=$(ls -t /Users/$u/Library/Logs/DiagnosticReports 2>/dev/null | grep -i deskflow | head -3 | tr '\n' ' ')
